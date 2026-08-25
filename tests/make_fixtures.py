@@ -20,9 +20,9 @@ def rgba(w=W, h=H):
     return Image.new("RGBA", (w, h), (0, 0, 0, 0))
 
 
-def centered_card(im, dx=0, size=200, fill=(240, 240, 240, 255)):
+def centered_card(im, dx=0, dy=0, size=200, fill=(240, 240, 240, 255)):
     d = ImageDraw.Draw(im)
-    cx, cy = W // 2 + dx, H // 2
+    cx, cy = W // 2 + dx, H // 2 + dy
     d.rounded_rectangle(
         [cx - size // 2, cy - size // 2, cx + size // 2, cy + size // 2], radius=24, fill=fill
     )
@@ -73,6 +73,7 @@ def main():
     # geometry: negative control, then two defects
     centered_card(rgba()).save(os.path.join(out, "geo_centered.png"))
     centered_card(rgba(), dx=-100).save(os.path.join(out, "geo_offset.png"))
+    centered_card(rgba(), dy=-260).save(os.path.join(out, "geo_offset_y.png"))
     centered_card(rgba(), size=560).save(os.path.join(out, "geo_clipped.png"))
 
     # halo: a clean/shadowed pair built from the same card

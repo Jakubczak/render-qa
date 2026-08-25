@@ -59,6 +59,14 @@ assert_out "CLIP" "oversized card is flagged as clipped" \
 # generous tolerance must therefore accept the same offset a tight one rejects.
 assert_exit 0 "generous tolerance accepts the same offset" \
   bash "$BIN/frame-geometry.sh" "$FIX/geo_offset.png" 400
+# The vertical axis is informational unless a tolerance is given: a card 260 px high of centre
+# passes by default and is flagged only once the caller asks for it.
+assert_exit 0 "vertical offset is not flagged by default (negative control)" \
+  bash "$BIN/frame-geometry.sh" "$FIX/geo_offset_y.png" 12
+assert_exit 1 "vertical offset is flagged once a vertical tolerance is given" \
+  bash "$BIN/frame-geometry.sh" "$FIX/geo_offset_y.png" 12 20
+assert_out "OFFSET_Y" "the vertical flag names the axis" \
+  bash "$BIN/frame-geometry.sh" "$FIX/geo_offset_y.png" 12 20
 
 echo "layer-present"
 assert_exit 0 "bar on every frame passes (negative control)" \
