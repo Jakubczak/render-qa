@@ -1,0 +1,46 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow numpy scipy
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          else
+            brew install ffmpeg
+          fi
+
+      - name: Report the toolchain actually used
+        run: |
+          bash --version | head -1
+          ffmpeg -version | head -1
+          python3 -c "import PIL, numpy, scipy; print('pillow', PIL.__version__)"
+
+      - name: Run the test suite
+        env:
+          # Chrome cannot use its sandbox as root in the Linux runner.
+          CHROME_NO_SANDBOX: 1
+        run: bash tests/run.sh
+
+      - name: Shell syntax check
+        run: for f in bin/*.sh tests/*.sh; do bash -n "$f"; done

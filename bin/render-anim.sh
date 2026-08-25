@@ -76,7 +76,7 @@ while [ "$i" -lt "$N" ]; do
   # A unique profile per frame keeps parallel or repeated runs from sharing Chrome state.
   # MAP * ~NOTFOUND blocks every network request: a local template must render from local assets,
   # and a silent CDN dependency should fail loudly here rather than in production.
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
+  "$CHROME" --headless=new --disable-gpu --hide-scrollbars $SANDBOX \
     --host-resolver-rules="MAP * ~NOTFOUND" \
     --user-data-dir="$profile" \
     --force-device-scale-factor="$SCALE" --window-size="$SIZE" \
