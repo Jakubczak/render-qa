@@ -21,14 +21,31 @@
 # Exit: 0 OK | 2 render failure | 5 usage error. Tested on macOS (bash 3.2, BSD userland).
 
 export LC_ALL=C
-CHROME="${CHROME_BIN:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+
+# Find a Chromium-family browser. CHROME_BIN wins; otherwise try the usual names on PATH first
+# (that covers Linux and CI) and fall back to the macOS app bundles, which are not on PATH.
+find_chrome() {
+  if [ -n "${CHROME_BIN:-}" ]; then printf '%s' "$CHROME_BIN"; return; fi
+  for c in google-chrome google-chrome-stable chromium chromium-browser chrome; do
+    p=$(command -v "$c" 2>/dev/null) && [ -n "$p" ] && { printf '%s' "$p"; return; }
+  done
+  for p in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+           "/Applications/Chromium.app/Contents/MacOS/Chromium" \
+           "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"; do
+    [ -x "$p" ] && { printf '%s' "$p"; return; }
+  done
+}
+CHROME=$(find_chrome)
 DUR=2; FPS=12; SIZE="1080,1920"; SCALE=1; QUERY=""; ALPHA=0; HEADLESS_PARAM=1
 
 fail() { echo "ANIM-STOP [$2]: $1" >&2; exit "$2"; }
 
 IN="$1"; OUT="$2"; shift 2 2>/dev/null || fail "usage: render-anim.sh <in.html> <out.mp4|mov> [flags]" 5
 [ -f "$IN" ] || fail "input file not found: $IN" 5
-[ -x "$CHROME" ] || fail "Chrome not found at: $CHROME (set CHROME_BIN)" 5
+[ -n "$CHROME" ] && [ -x "$CHROME" ] || fail "no Chromium-family browser found; install Chrome or Chromium, or set CHROME_BIN" 5
+# --no-sandbox is required in most containers (CI) and harmless locally for rendering local files.
+SANDBOX=""
+[ "${CHROME_NO_SANDBOX:-0}" = "1" ] && SANDBOX="--no-sandbox"
 while [ $# -gt 0 ]; do
   case "$1" in
     --dur) DUR="$2"; shift;;
